@@ -3,12 +3,22 @@ import type { WeekendProject } from '../data/profile';
 
 interface Props {
   project: WeekendProject;
+  class?: string;
+  isExtra?: boolean;
+  isFeaturedTail?: boolean;
 }
 
-const { project } = Astro.props;
+const { project, class: className = '', isExtra = false, isFeaturedTail = false } = Astro.props;
 ---
 
-<article class="group flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white/70 p-5 transition-colors hover:border-zinc-300 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700">
+<article
+  data-extra-project={isExtra ? 'true' : undefined}
+  data-featured-tail={isFeaturedTail ? 'true' : undefined}
+  class:list={[
+    'group flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white/70 p-5 transition-colors hover:border-zinc-300 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700',
+    className,
+  ]}
+>
   <div>
     <div class="flex items-center justify-between gap-2">
       <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">

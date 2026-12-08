@@ -111,39 +111,56 @@ const moreProjects = profile.weekendProjects.filter((p) => !p.featured);
       </span>
     </div>
 
-    <div class="grid gap-5 sm:grid-cols-2">
-      {featuredProjects.map((project) => <ProjectCard project={project} />)}
+    <div id="projects-grid" class="grid gap-5 sm:grid-cols-2">
+      {
+        featuredProjects.map((project, idx) => {
+          const isOddFeaturedTail =
+            featuredProjects.length % 2 === 1 && idx === featuredProjects.length - 1;
+          return (
+            <ProjectCard
+              project={project}
+              isFeaturedTail={isOddFeaturedTail}
+              class={isOddFeaturedTail ? 'sm:col-span-2' : ''}
+            />
+          );
+        })
+      }
+      {
+        moreProjects.map((project, idx) => {
+          const totalCount = featuredProjects.length + moreProjects.length;
+          const isOddTotalTail = totalCount % 2 === 1 && idx === moreProjects.length - 1;
+          return (
+            <ProjectCard
+              project={project}
+              isExtra={true}
+              class={isOddTotalTail ? 'hidden sm:col-span-2' : 'hidden'}
+            />
+          );
+        })
+      }
     </div>
 
     {
       moreProjects.length > 0 && (
-        <div class="mt-8">
-          <div id="more-projects-grid" class="hidden grid gap-5 pb-6 sm:grid-cols-2">
-            {moreProjects.map((project) => (
-              <ProjectCard project={project} />
-            ))}
-          </div>
-
-          <div class="flex justify-center">
-            <button
-              id="toggle-more-projects"
-              type="button"
-              aria-expanded="false"
-              class="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/80 px-5 py-2 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+        <div class="mt-8 flex justify-center">
+          <button
+            id="toggle-more-projects"
+            type="button"
+            aria-expanded="false"
+            class="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/80 px-5 py-2 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+          >
+            <span id="toggle-more-label">View more projects ({moreProjects.length})</span>
+            <svg
+              id="toggle-more-icon"
+              class="h-3.5 w-3.5 transition-transform duration-200"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
             >
-              <span id="toggle-more-label">View more projects ({moreProjects.length})</span>
-              <svg
-                id="toggle-more-icon"
-                class="h-3.5 w-3.5 transition-transform duration-200"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" />
-              </svg>
-            </button>
-          </div>
+              <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" />
+            </svg>
+          </button>
         </div>
       )
     }
@@ -370,19 +387,22 @@ const moreProjects = profile.weekendProjects.filter((p) => !p.featured);
 
   <script is:inline>
     const toggleMoreBtn = document.getElementById('toggle-more-projects');
-    const moreGrid = document.getElementById('more-projects-grid');
+    const extraCards = document.querySelectorAll('[data-extra-project="true"]');
+    const featuredTailCard = document.querySelector('[data-featured-tail="true"]');
     const toggleMoreLabel = document.getElementById('toggle-more-label');
     const toggleMoreIcon = document.getElementById('toggle-more-icon');
     const initialMoreLabel = toggleMoreLabel?.textContent || 'View more projects';
+    let projectsExpanded = false;
 
     toggleMoreBtn?.addEventListener('click', () => {
-      const isHidden = moreGrid?.classList.toggle('hidden');
-      const expanded = !isHidden;
-      toggleMoreBtn.setAttribute('aria-expanded', String(expanded));
+      projectsExpanded = !projectsExpanded;
+      extraCards.forEach((card) => card.classList.toggle('hidden', !projectsExpanded));
+      featuredTailCard?.classList.toggle('sm:col-span-2', !projectsExpanded);
+      toggleMoreBtn.setAttribute('aria-expanded', String(projectsExpanded));
       if (toggleMoreLabel) {
-        toggleMoreLabel.textContent = expanded ? 'Show fewer projects' : initialMoreLabel;
+        toggleMoreLabel.textContent = projectsExpanded ? 'Show fewer projects' : initialMoreLabel;
       }
-      toggleMoreIcon?.classList.toggle('rotate-180', expanded);
+      toggleMoreIcon?.classList.toggle('rotate-180', projectsExpanded);
     });
 
     const copyBtn = document.getElementById('copy-email-btn');
