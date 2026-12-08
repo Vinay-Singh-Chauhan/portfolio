@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { profile } from '../data/profile';
+import { withBase } from '../utils/url';
 
 const featuredProjects = profile.weekendProjects.filter((p) => p.featured);
 const moreProjects = profile.weekendProjects.filter((p) => !p.featured);
@@ -28,7 +29,7 @@ const moreProjects = profile.weekendProjects.filter((p) => !p.featured);
 
     <div class="mt-8 flex flex-wrap items-center gap-3">
       <a
-        href="/articles"
+        href={withBase('/articles')}
         class="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-300"
       >
         Read Articles
@@ -37,7 +38,7 @@ const moreProjects = profile.weekendProjects.filter((p) => !p.featured);
         </svg>
       </a>
       <a
-        href="/resume"
+        href={withBase('/resume')}
         class="inline-flex items-center gap-2 rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100/60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
       >
         View Resume
@@ -228,7 +229,7 @@ const moreProjects = profile.weekendProjects.filter((p) => !p.featured);
         Skill Sets
       </h2>
       <a
-        href="/resume"
+        href={withBase('/resume')}
         class="text-xs font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-950 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-100"
       >
         Full Resume →
@@ -270,7 +271,7 @@ const moreProjects = profile.weekendProjects.filter((p) => !p.featured);
         </p>
       </div>
       <a
-        href="/articles"
+        href={withBase('/articles')}
         class="inline-flex shrink-0 items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-300"
       >
         Open Article Reader

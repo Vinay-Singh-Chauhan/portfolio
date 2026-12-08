@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { profile } from '../data/profile';
+import { withBase } from '../utils/url';
 
 interface Props {
   title?: string;
@@ -12,13 +13,13 @@ const {
   description = profile.headline,
 } = Astro.props;
 
-const currentPath = Astro.url.pathname;
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const navLinks = [
-  { href: '/', label: 'Overview' },
-  { href: '/#projects', label: 'Weekend Builds' },
-  { href: '/articles', label: 'Articles' },
-  { href: '/resume', label: 'Resume' },
-  { href: '/#contact', label: 'Contact' },
+  { href: withBase('/'), raw: '/', label: 'Overview' },
+  { href: withBase('/#projects'), raw: '/#projects', label: 'Weekend Builds' },
+  { href: withBase('/articles'), raw: '/articles', label: 'Articles' },
+  { href: withBase('/resume'), raw: '/resume', label: 'Resume' },
+  { href: withBase('/#contact'), raw: '/#contact', label: 'Contact' },
 ];
 ---
 
@@ -28,7 +29,7 @@ const navLinks = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,7 +53,7 @@ const navLinks = [
     <header class="no-print sticky top-0 z-40 border-b border-zinc-200/80 bg-[#faf9f6]/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0c0c0e]/85">
       <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4">
         <a
-          href="/"
+          href={withBase('/')}
           class="font-serif text-xl font-medium tracking-tight text-zinc-900 transition-colors hover:text-amber-700 dark:text-zinc-100 dark:hover:text-amber-400"
         >
           {profile.name}
@@ -62,12 +63,13 @@ const navLinks = [
           <nav aria-label="Primary" class="hidden items-center gap-6 text-sm sm:flex">
             {
               navLinks.map((link) => {
+                const normalizedHref = link.href.replace(/\/+$/, '') || '/';
                 const isActive =
-                  link.href === '/'
-                    ? currentPath === '/'
-                    : link.href.startsWith('/#')
+                  link.raw === '/'
+                    ? currentPath === normalizedHref
+                    : link.raw.startsWith('/#')
                       ? false
-                      : currentPath.startsWith(link.href);
+                      : currentPath.startsWith(normalizedHref);
                 return (
                   <a
                     href={link.href}
@@ -168,13 +170,13 @@ const navLinks = [
             LinkedIn
           </a>
           <a
-            href="/articles"
+            href={withBase('/articles')}
             class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             Articles
           </a>
           <a
-            href="/resume"
+            href={withBase('/resume')}
             class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             Resume
