@@ -4,8 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://vinay-singh-chauhan.github.io',
-  base: '/portfolio',
+  site: 'https://vinay-singh-chauhan.stubdevs.in',
   build: {
     inlineStylesheets: 'always',
   },
