@@ -1,16 +1,421 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { profile } from '../data/profile';
+
+const featuredProjects = profile.weekendProjects.filter((p) => p.featured);
+const moreProjects = profile.weekendProjects.filter((p) => !p.featured);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title={`${profile.name} — ${profile.role}`} description={profile.headline}>
+  <!-- Hero -->
+  <section class="border-b border-zinc-200 pb-10 sm:pb-14 dark:border-zinc-800">
+    <div class="mb-5 flex flex-wrap items-center gap-2.5 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        {profile.role} · <span data-experience-start={profile.careerStartDate}>{profile.experienceYears}</span> exp
+      </span>
+      <span class="leading-relaxed">{profile.location}</span>
+    </div>
+
+    <h1 class="font-serif text-3xl leading-[1.18] font-normal tracking-tight text-zinc-950 sm:text-4xl md:text-5xl dark:text-zinc-50">
+      {profile.headline}
+    </h1>
+
+    <p class="mt-6 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
+      {profile.aboutPrefix}<span data-experience-start={profile.careerStartDate}>{profile.experienceYears}</span>{profile.aboutSuffix}
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a
+        href="/articles"
+        class="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-300"
+      >
+        Read Articles
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a>
+      <a
+        href="/resume"
+        class="inline-flex items-center gap-2 rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100/60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
+      >
+        View Resume
+      </a>
+      <a
+        href="#contact"
+        class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-100"
+      >
+        Get in touch
+      </a>
+    </div>
+  </section>
+
+  <!-- Experience / Day Job -->
+  <section id="experience" class="border-b border-zinc-200 py-10 sm:py-14 dark:border-zinc-800">
+    <div class="mb-8 flex items-baseline justify-between">
+      <h2 class="font-serif text-2xl font-medium tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+        Day Job &amp; Experience
+      </h2>
+      <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+        <span data-experience-start={profile.careerStartDate}>{profile.experienceYears}</span> in industry
+      </span>
+    </div>
+
+    <div class="space-y-10">
+      {
+        profile.experience.map((job) => (
+          <article class="grid gap-3 sm:grid-cols-12 sm:gap-6">
+            <div class="sm:col-span-4">
+              <p class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{job.period}</p>
+              <p class="mt-1 text-sm font-medium text-zinc-800 dark:text-zinc-200">{job.company}</p>
+              {job.location && (
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">{job.location}</p>
+              )}
+            </div>
+            <div class="sm:col-span-8">
+              <h3 class="text-base font-semibold text-zinc-950 dark:text-zinc-100">{job.role}</h3>
+              {job.summary && (
+                <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {job.summary}
+                </p>
+              )}
+              <ul class="mt-3 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+                {job.highlights.map((item) => (
+                  <li class="flex gap-2.5">
+                    <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-amber-600 dark:bg-amber-400" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Weekend & Hobby Projects -->
+  <section id="projects" class="border-b border-zinc-200 py-10 sm:py-14 dark:border-zinc-800">
+    <div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+      <div>
+        <h2 class="font-serif text-2xl font-medium tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+          Weekend &amp; Hobby Builds
+        </h2>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          Hobby side projects built on weekends to explore ideas, learn new stacks, and solve small problems.
+        </p>
+      </div>
+      <span class="font-mono text-xs text-amber-700 dark:text-amber-400">
+        For curiosity, not clients
+      </span>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      {featuredProjects.map((project) => <ProjectCard project={project} />)}
+    </div>
+
+    {
+      moreProjects.length > 0 && (
+        <div class="mt-8">
+          <div id="more-projects-grid" class="hidden grid gap-5 pb-6 sm:grid-cols-2">
+            {moreProjects.map((project) => (
+              <ProjectCard project={project} />
+            ))}
+          </div>
+
+          <div class="flex justify-center">
+            <button
+              id="toggle-more-projects"
+              type="button"
+              aria-expanded="false"
+              class="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/80 px-5 py-2 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+            >
+              <span id="toggle-more-label">View more projects ({moreProjects.length})</span>
+              <svg
+                id="toggle-more-icon"
+                class="h-3.5 w-3.5 transition-transform duration-200"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- Volunteering & Community -->
+  <section id="volunteering" class="border-b border-zinc-200 py-10 sm:py-14 dark:border-zinc-800">
+    <div class="mb-8 flex items-baseline justify-between">
+      <h2 class="font-serif text-2xl font-medium tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+        Volunteer &amp; Community
+      </h2>
+      <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+        Campus &amp; University
+      </span>
+    </div>
+
+    <div class="space-y-10">
+      {
+        profile.volunteering.map((item) => (
+          <article class="grid gap-3 sm:grid-cols-12 sm:gap-6">
+            <div class="sm:col-span-4">
+              {item.period && (
+                <p class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{item.period}</p>
+              )}
+              {item.organization && (
+                <p class="mt-1 text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                  {item.organization}
+                </p>
+              )}
+              {item.location && (
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">{item.location}</p>
+              )}
+              {item.link && (
+                <a
+                  href={item.link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-amber-700 underline decoration-amber-300 underline-offset-4 transition-colors hover:text-amber-900 dark:text-amber-400 dark:decoration-amber-800 dark:hover:text-amber-300"
+                >
+                  {item.link.label} ↗
+                </a>
+              )}
+            </div>
+            <div class="sm:col-span-8">
+              <h3 class="text-base font-semibold text-zinc-950 dark:text-zinc-100">{item.title}</h3>
+              <ul class="mt-3 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+                {item.highlights.map((bullet) => (
+                  <li class="flex gap-2.5">
+                    <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-amber-600 dark:bg-amber-400" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Skill Sets -->
+  <section id="skills" class="border-b border-zinc-200 py-10 sm:py-14 dark:border-zinc-800">
+    <div class="mb-8 flex items-baseline justify-between">
+      <h2 class="font-serif text-2xl font-medium tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+        Skill Sets
+      </h2>
+      <a
+        href="/resume"
+        class="text-xs font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-950 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-100"
+      >
+        Full Resume →
+      </a>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      {
+        profile.skills.map((group) => (
+          <div class="rounded-xl border border-zinc-200/80 bg-white/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/30">
+            <h3 class="font-mono text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              {group.category}
+            </h3>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {group.items.map((skill) => (
+                <span class="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Articles Callout -->
+  <section class="border-b border-zinc-200 py-10 sm:py-14 dark:border-zinc-800">
+    <div class="flex flex-col justify-between gap-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center sm:p-7 dark:border-zinc-800 dark:bg-zinc-900/60">
+      <div class="max-w-xl">
+        <p class="font-mono text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400">
+          GitHub-Powered Writing
+        </p>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-zinc-950 dark:text-zinc-50">
+          Technical Articles &amp; Notes
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          Articles are pulled live as Markdown (<code class="font-mono text-xs">.md</code>) files directly from a GitHub repository and rendered in an editorial reader.
+        </p>
+      </div>
+      <a
+        href="/articles"
+        class="inline-flex shrink-0 items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-300"
+      >
+        Open Article Reader
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="pt-10 sm:pt-14">
+    <div class="grid gap-8 md:grid-cols-12 md:gap-10">
+      <div class="min-w-0 md:col-span-5">
+        <h2 class="font-serif text-2xl font-medium tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+          Get in Touch
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          Happy to chat about backend engineering, weekend builds, or interesting software roles.
+        </p>
+
+        <div class="mt-6 space-y-3 text-sm">
+          <div class="flex items-center gap-2">
+            <a
+              href={`mailto:${profile.email}`}
+              class="font-mono text-xs text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:text-amber-700 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:text-amber-400"
+            >
+              {profile.email}
+            </a>
+            <button
+              id="copy-email-btn"
+              type="button"
+              data-email={profile.email}
+              class="rounded-md border border-zinc-200 px-2 py-0.5 font-mono text-[11px] text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            >
+              Copy
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-4 pt-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <a href={profile.socials.github} target="_blank" rel="noopener noreferrer" class="hover:text-zinc-950 dark:hover:text-white">
+              GitHub ↗
+            </a>
+            <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-zinc-950 dark:hover:text-white">
+              LinkedIn ↗
+            </a>
+            {profile.socials.twitter && (
+              <a href={profile.socials.twitter} target="_blank" rel="noopener noreferrer" class="hover:text-zinc-950 dark:hover:text-white">
+                X / Twitter ↗
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <form
+        id="contact-form"
+        data-email={profile.email}
+        class="space-y-4 rounded-xl border border-zinc-200 bg-white/70 p-5 sm:p-6 md:col-span-7 dark:border-zinc-800 dark:bg-zinc-900/40"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="contact-name" class="block font-mono text-xs text-zinc-600 dark:text-zinc-400">
+              Name
+            </label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              required
+              placeholder="Jane Doe"
+              class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-amber-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="contact-email" class="block font-mono text-xs text-zinc-600 dark:text-zinc-400">
+              Email
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              placeholder="jane@example.com"
+              class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-amber-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="contact-message" class="block font-mono text-xs text-zinc-600 dark:text-zinc-400">
+            Message
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="4"
+            required
+            placeholder="Hey! Loved your weekend project..."
+            class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-amber-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400"
+          ></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-4">
+          <button
+            type="submit"
+            class="rounded-full bg-zinc-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-300"
+          >
+            Send Message
+          </button>
+          <p id="contact-status" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script is:inline>
+    const toggleMoreBtn = document.getElementById('toggle-more-projects');
+    const moreGrid = document.getElementById('more-projects-grid');
+    const toggleMoreLabel = document.getElementById('toggle-more-label');
+    const toggleMoreIcon = document.getElementById('toggle-more-icon');
+    const initialMoreLabel = toggleMoreLabel?.textContent || 'View more projects';
+
+    toggleMoreBtn?.addEventListener('click', () => {
+      const isHidden = moreGrid?.classList.toggle('hidden');
+      const expanded = !isHidden;
+      toggleMoreBtn.setAttribute('aria-expanded', String(expanded));
+      if (toggleMoreLabel) {
+        toggleMoreLabel.textContent = expanded ? 'Show fewer projects' : initialMoreLabel;
+      }
+      toggleMoreIcon?.classList.toggle('rotate-180', expanded);
+    });
+
+    const copyBtn = document.getElementById('copy-email-btn');
+    copyBtn?.addEventListener('click', async () => {
+      const email = copyBtn.getAttribute('data-email');
+      if (!email) return;
+      try {
+        await navigator.clipboard.writeText(email);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = orig;
+        }, 1800);
+      } catch {
+        // Fallback ignored
+      }
+    });
+
+    const form = document.getElementById('contact-form');
+    const status = document.getElementById('contact-status');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const targetEmail = form.getAttribute('data-email');
+      const data = new FormData(form);
+      const name = String(data.get('name') || '');
+      const sender = String(data.get('email') || '');
+      const message = String(data.get('message') || '');
+      const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
+      const body = encodeURIComponent(`From: ${name} (${sender})\n\n${message}`);
+      window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+      if (status) {
+        status.textContent = 'Opening your email client...';
+      }
+    });
+  </script>
+</Layout>

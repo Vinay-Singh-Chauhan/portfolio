@@ -1,0 +1,297 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { profile } from '../data/profile';
+
+const defaultConfig = profile.githubArticles;
+---
+
+<Layout
+  title={`Articles — ${profile.name}`}
+  description="Technical articles pulled live as Markdown files from a GitHub repository."
+>
+  <section class="border-b border-zinc-200 pb-8 dark:border-zinc-800">
+    <p class="font-mono text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400">
+      GitHub Markdown Reader
+    </p>
+    <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+      Articles &amp; Technical Notes
+    </h1>
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+      Essays, build logs, and notes on software engineering, weekend projects, and things I'm learning along the way.
+    </p>
+
+    <!-- Repo Switcher -->
+    <form
+      id="repo-form"
+      data-default-owner={defaultConfig.owner}
+      data-default-repo={defaultConfig.repo}
+      data-default-branch={defaultConfig.branch}
+      data-default-path={defaultConfig.path}
+      class="mt-6 grid gap-3 rounded-xl border border-zinc-200 bg-white/70 p-4 sm:grid-cols-12 sm:items-end dark:border-zinc-800 dark:bg-zinc-900/50"
+    >
+      <div class="sm:col-span-12 md:col-span-5">
+        <label for="repo-input" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          GitHub Repository (owner/repo or URL)
+        </label>
+        <input
+          id="repo-input"
+          type="text"
+          value={`${defaultConfig.owner}/${defaultConfig.repo}`}
+          placeholder="username/articles-repo"
+          class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-amber-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400"
+        />
+      </div>
+      <div class="sm:col-span-5 md:col-span-3">
+        <label for="path-input" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Folder Path (optional)
+        </label>
+        <input
+          id="path-input"
+          type="text"
+          value={defaultConfig.path}
+          placeholder="e.g. posts"
+          class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-amber-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400"
+        />
+      </div>
+      <div class="sm:col-span-3 md:col-span-2">
+        <label for="branch-input" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Branch
+        </label>
+        <input
+          id="branch-input"
+          type="text"
+          value={defaultConfig.branch}
+          placeholder="main"
+          class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-amber-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400"
+        />
+      </div>
+      <button
+        type="submit"
+        class="w-full shrink-0 rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-700 sm:col-span-4 md:col-span-2 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-300"
+      >
+        Load Markdown
+      </button>
+    </form>
+  </section>
+
+  <!-- Error / Status Banner -->
+  <div
+    id="articles-error"
+    class="mt-6 hidden rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+  ></div>
+
+  <!-- Reader Layout -->
+  <div class="mt-8 grid gap-8 lg:grid-cols-12">
+    <!-- Sidebar: Article Index -->
+    <aside class="min-w-0 lg:col-span-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Files
+        </h2>
+        <span id="file-count" class="font-mono text-xs text-zinc-400"></span>
+      </div>
+      <ul id="article-list" class="mt-3 max-h-60 space-y-1.5 overflow-y-auto pr-1 lg:max-h-none lg:overflow-visible lg:pr-0">
+        <li class="rounded-lg border border-zinc-200/70 bg-white/50 p-3 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/30 dark:text-zinc-400">
+          Loading repository files...
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Article View -->
+    <section class="min-w-0 lg:col-span-8">
+      <div
+        id="article-meta"
+        class="mb-6 hidden flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4 dark:border-zinc-800"
+      >
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+          <span id="meta-reading-time"></span>
+          <span id="meta-date" class="hidden"></span>
+        </div>
+        <a
+          id="meta-github-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-xs text-amber-700 underline decoration-amber-300 underline-offset-4 hover:text-amber-900 dark:text-amber-400 dark:decoration-amber-800 dark:hover:text-amber-300"
+        >
+          View on GitHub ↗
+        </a>
+      </div>
+
+      <article
+        id="article-content"
+        class="prose prose-sm prose-zinc sm:prose-base dark:prose-invert max-w-none break-words prose-headings:font-serif prose-headings:font-medium prose-a:text-amber-700 dark:prose-a:text-amber-400 prose-pre:overflow-x-auto prose-pre:border prose-pre:border-zinc-200 prose-table:block prose-table:overflow-x-auto dark:prose-pre:border-zinc-800"
+      >
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">
+          Select a Markdown file from the list to read it.
+        </p>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    import {
+      fetchAndRenderMarkdown,
+      fetchRepoMarkdownFiles,
+      parseRepoInput,
+      type GitHubFileEntry,
+    } from '../scripts/githubArticles';
+
+    const form = document.getElementById('repo-form') as HTMLFormElement | null;
+    const repoInput = document.getElementById('repo-input') as HTMLInputElement | null;
+    const pathInput = document.getElementById('path-input') as HTMLInputElement | null;
+    const branchInput = document.getElementById('branch-input') as HTMLInputElement | null;
+    const listEl = document.getElementById('article-list');
+    const countEl = document.getElementById('file-count');
+    const errorEl = document.getElementById('articles-error');
+    const metaEl = document.getElementById('article-meta');
+    const readingTimeEl = document.getElementById('meta-reading-time');
+    const dateEl = document.getElementById('meta-date');
+    const githubLinkEl = document.getElementById('meta-github-link') as HTMLAnchorElement | null;
+    const contentEl = document.getElementById('article-content');
+
+    let currentFiles: GitHubFileEntry[] = [];
+
+    function showError(msg: string | null) {
+      if (!errorEl) return;
+      if (!msg) {
+        errorEl.classList.add('hidden');
+        errorEl.textContent = '';
+      } else {
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    async function selectArticle(entry: GitHubFileEntry, activeBtn?: HTMLButtonElement) {
+      if (!contentEl || !metaEl) return;
+
+      document.querySelectorAll('#article-list button').forEach((b) => {
+        b.classList.remove(
+          'border-amber-600/50',
+          'bg-amber-50/70',
+          'text-zinc-950',
+          'dark:border-amber-400/40',
+          'dark:bg-amber-950/30',
+          'dark:text-zinc-50'
+        );
+      });
+      activeBtn?.classList.add(
+        'border-amber-600/50',
+        'bg-amber-50/70',
+        'text-zinc-950',
+        'dark:border-amber-400/40',
+        'dark:bg-amber-950/30',
+        'dark:text-zinc-50'
+      );
+
+      contentEl.innerHTML = '<p class="text-sm text-zinc-500">Rendering markdown...</p>';
+      showError(null);
+
+      try {
+        const parsed = await fetchAndRenderMarkdown(entry);
+        contentEl.innerHTML = parsed.html;
+        metaEl.classList.remove('hidden');
+        metaEl.classList.add('flex');
+
+        if (readingTimeEl) {
+          readingTimeEl.textContent = `${parsed.readingTimeMinutes} min read`;
+        }
+        if (dateEl) {
+          if (parsed.date) {
+            dateEl.textContent = `· ${parsed.date}`;
+            dateEl.classList.remove('hidden');
+          } else {
+            dateEl.classList.add('hidden');
+          }
+        }
+        if (githubLinkEl) {
+          githubLinkEl.href = parsed.githubUrl;
+        }
+      } catch (err) {
+        showError(err instanceof Error ? err.message : 'Failed to render article.');
+        contentEl.innerHTML = '';
+      }
+    }
+
+    async function loadRepo(owner: string, repo: string, path: string, branch: string) {
+      if (!listEl || !contentEl || !metaEl) return;
+      showError(null);
+      metaEl.classList.add('hidden');
+      listEl.innerHTML =
+        '<li class="rounded-lg border border-zinc-200/70 p-3 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">Fetching .md files...</li>';
+
+      try {
+        const files = await fetchRepoMarkdownFiles(owner, repo, path, branch);
+        currentFiles = files;
+
+        if (countEl) countEl.textContent = `${files.length} .md`;
+
+        if (files.length === 0) {
+          listEl.innerHTML =
+            '<li class="rounded-lg border border-zinc-200/70 p-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">No articles published yet.</li>';
+          contentEl.innerHTML =
+            '<p class="text-sm text-zinc-500">No Markdown articles found here yet. Push a <code>.md</code> file to the repository, or try another repo/folder above.</p>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        files.forEach((file, idx) => {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'w-full rounded-lg border border-zinc-200/80 bg-white/60 px-3.5 py-2.5 text-left text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900';
+          const nameDiv = document.createElement('div');
+          nameDiv.className = 'truncate';
+          nameDiv.textContent = file.name;
+          const sizeDiv = document.createElement('div');
+          sizeDiv.className = 'mt-0.5 font-mono text-[10px] text-zinc-400';
+          sizeDiv.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+          btn.append(nameDiv, sizeDiv);
+          btn.addEventListener('click', () => selectArticle(file, btn));
+          li.appendChild(btn);
+          listEl.appendChild(li);
+
+          if (idx === 0) {
+            selectArticle(file, btn);
+          }
+        });
+      } catch (err) {
+        if (countEl) countEl.textContent = '';
+        listEl.innerHTML = '';
+        showError(err instanceof Error ? err.message : 'Unable to load repository.');
+      }
+    }
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const parsed = parseRepoInput(repoInput?.value || '', branchInput?.value || 'main');
+      if (!parsed) {
+        showError('Please enter a valid GitHub repository like "owner/repo" or a full GitHub URL.');
+        return;
+      }
+      const folderPath = pathInput?.value.trim() || parsed.path || '';
+      const branch = branchInput?.value.trim() || parsed.branch || 'main';
+      loadRepo(parsed.owner, parsed.repo, folderPath, branch);
+    });
+
+    // Initial load from URL params or default profile config
+    const params = new URLSearchParams(window.location.search);
+    const paramRepo = params.get('repo');
+    const defaultOwner = form?.dataset.defaultOwner || 'Vinay-Singh-Chauhan';
+    const defaultRepo = form?.dataset.defaultRepo || 'portfolio-articles';
+    const defaultBranch = form?.dataset.defaultBranch || 'main';
+    const defaultPath = form?.dataset.defaultPath || '';
+
+    if (paramRepo) {
+      const parsed = parseRepoInput(paramRepo, defaultBranch);
+      if (parsed && repoInput) {
+        repoInput.value = `${parsed.owner}/${parsed.repo}`;
+        loadRepo(parsed.owner, parsed.repo, params.get('path') || parsed.path || '', params.get('branch') || defaultBranch);
+      }
+    } else {
+      loadRepo(defaultOwner, defaultRepo, defaultPath, defaultBranch);
+    }
+  </script>
+</Layout>

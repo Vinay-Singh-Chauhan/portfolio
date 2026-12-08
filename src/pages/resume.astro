@@ -1,0 +1,193 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { profile } from '../data/profile';
+---
+
+<Layout title={`Resume — ${profile.name}`} description={`Resume of ${profile.name}, ${profile.role}`}>
+  <div class="no-print mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-6 dark:border-zinc-800">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Curriculum Vitae
+      </p>
+      <h1 class="mt-1 font-serif text-3xl font-medium text-zinc-950 dark:text-zinc-50">
+        Resume
+      </h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        onclick="window.print()"
+        class="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-300"
+      >
+        Print / Save PDF
+      </button>
+    </div>
+  </div>
+
+  <article class="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-8 md:p-12 dark:border-zinc-800 dark:bg-zinc-900/40 print:border-none print:p-0 print:bg-white">
+    <header class="border-b border-zinc-200 pb-6 dark:border-zinc-800">
+      <h2 class="font-serif text-3xl font-medium text-zinc-950 dark:text-zinc-50">
+        {profile.name}
+      </h2>
+      <p class="mt-1 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        {profile.role} · <span data-experience-start={profile.careerStartDate}>{profile.experienceYears}</span> of experience
+      </p>
+      <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+        <span>{profile.location}</span>
+        <a href={`mailto:${profile.email}`} class="underline decoration-zinc-300 underline-offset-2">
+          {profile.email}
+        </a>
+        <a href={profile.socials.github} target="_blank" rel="noopener noreferrer" class="underline decoration-zinc-300 underline-offset-2">
+          GitHub
+        </a>
+        <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer" class="underline decoration-zinc-300 underline-offset-2">
+          LinkedIn
+        </a>
+      </div>
+    </header>
+
+    <section class="mt-6">
+      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Summary
+      </h3>
+      <p class="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        {profile.resumeSummary}
+      </p>
+    </section>
+
+    <section class="mt-8">
+      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Experience
+      </h3>
+      <div class="mt-4 space-y-6">
+        {
+          profile.experience.map((job) => (
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 class="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                  {job.role} — <span class="font-normal text-zinc-700 dark:text-zinc-300">{job.company}</span>
+                </h4>
+                <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{job.period}</span>
+              </div>
+              <ul class="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+                {job.highlights.map((item) => (
+                  <li class="flex gap-2">
+                    <span>•</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-8">
+      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Weekend &amp; Open-Source Projects
+      </h3>
+      <div class="mt-4 space-y-4">
+        {
+          profile.weekendProjects.slice(0, 3).map((project) => (
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 class="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                  {project.title}
+                  <span class="ml-2 font-mono text-xs font-normal text-zinc-500 dark:text-zinc-400">
+                    ({project.tech.join(', ')})
+                  </span>
+                </h4>
+                <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{project.category}</span>
+              </div>
+              <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{project.description}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-8">
+      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Volunteer &amp; Community
+      </h3>
+      <div class="mt-4 space-y-5">
+        {
+          profile.volunteering.map((item) => (
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 class="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                  {item.title}
+                  {item.organization && (
+                    <span class="font-normal text-zinc-700 dark:text-zinc-300">
+                      {' '}— {item.organization}
+                    </span>
+                  )}
+                </h4>
+                {item.period && (
+                  <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{item.period}</span>
+                )}
+              </div>
+              <ul class="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+                {item.highlights.map((bullet) => (
+                  <li class="flex gap-2">
+                    <span>•</span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-8">
+      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Skills
+      </h3>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        {
+          profile.skills.map((group) => (
+            <div class="text-sm">
+              <span class="font-semibold text-zinc-900 dark:text-zinc-100">{group.category}: </span>
+              <span class="text-zinc-600 dark:text-zinc-400">{group.items.join(', ')}</span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-8">
+      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Education
+      </h3>
+      <div class="mt-3 space-y-3">
+        {
+          profile.education.map((edu) => (
+            <div class="text-sm">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <span class="font-semibold text-zinc-900 dark:text-zinc-100">{edu.degree}</span>
+                  <span class="text-zinc-600 dark:text-zinc-400"> — {edu.institution}</span>
+                </div>
+                <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{edu.period}</span>
+              </div>
+              {edu.gpa && (
+                <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                  Cumulative GPA: <span class="font-medium text-zinc-800 dark:text-zinc-200">{edu.gpa}</span>
+                </p>
+              )}
+              {edu.coursework && (
+                <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  <span class="font-medium text-zinc-800 dark:text-zinc-200">Relevant Coursework:</span>{' '}
+                  {edu.coursework}
+                </p>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </article>
+</Layout>
